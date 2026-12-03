@@ -8,9 +8,9 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
-    fullscreen: true, // Force Fullscreen for JAMB-like experience
+    fullscreen: true, // Open the examination client in fullscreen
     alwaysOnTop: true, // Stay above other apps
-    kiosk: true, // LOCKDOWN MODE (Disables most OS shortcuts)
+    kiosk: true, // Kiosk presentation; not a complete OS lockdown
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
@@ -37,11 +37,11 @@ function createWindow() {
   mainWindow.on('closed', () => (mainWindow = null));
 }
 
-// SECURITY LOCKDOWN: Disable dangerous keys at the OS level
+// Register best-effort application shortcuts; OS enforcement is not guaranteed.
 app.whenReady().then(() => {
   createWindow();
 
-  // Block Alt+Tab and Win Key (Windows specific)
+  // Attempt to intercept Alt+Tab where supported.
   globalShortcut.register('Alt+Tab', () => {
     console.log('Alt+Tab is disabled');
     return false;

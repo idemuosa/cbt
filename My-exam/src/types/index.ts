@@ -4,6 +4,7 @@ export interface UserProfile {
   displayName: string;
   photoURL?: string;
   examNumber?: string;
+  matricNumber?: string;
   role: 'student' | 'admin';
   createdAt: string;
 }

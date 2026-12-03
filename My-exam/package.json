@@ -50,8 +50,8 @@
     "electron-builder": "^24.0.0"
   },
   "build": {
-    "appId": "com.edutest.cbt",
-    "productName": "EduTest CBT Secured Client",
+    "appId": "com.kesiacollege.cbt",
+    "productName": "Kesia College of Nursing CBT",
     "copyright": "Copyright © 2026",
     "win": {
       "target": "nsis",
