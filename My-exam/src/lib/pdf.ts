@@ -1,5 +1,4 @@
 import { jsPDF } from 'jspdf';
-import QRCode from 'qrcode';
 
 export const generateResultPDF = async (data: {
   studentName: string,
@@ -31,7 +30,7 @@ export const generateResultPDF = async (data: {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(22);
   doc.setFont('helvetica', 'bold');
-  doc.text(data.organizationName || 'EduTest Unified Portal', 20, 25);
+  doc.text(data.organizationName || 'Kesia College of Nursing', 20, 25);
 
   // subtitle
   doc.setFontSize(10);
@@ -50,7 +49,7 @@ export const generateResultPDF = async (data: {
   doc.text('CANDIDATE INFORMATION', 25, 58);
   doc.setFont('helvetica', 'normal');
   doc.text(`Name: ${data.studentName}`, 25, 66);
-  doc.text(`Exam Number: ${data.examNumber}`, 25, 73);
+  doc.text(`Matric Number: ${data.examNumber}`, 25, 73);
 
   // Exam Details
   doc.setFont('helvetica', 'bold');
@@ -75,15 +74,9 @@ export const generateResultPDF = async (data: {
   doc.setFontSize(10);
   doc.text(`${data.score} / ${data.totalQuestions} CORRECT`, 105, 175, { align: 'center' });
 
-  // QR Code for Verification
-  const qrUrl = `https://edutest-cbt.vercel.app/verify/${data.attemptId}`;
-  const qrDataUrl = await QRCode.toDataURL(qrUrl);
-  doc.addImage(qrDataUrl, 'PNG', 150, 240, 40, 40);
-
   doc.setTextColor(150, 150, 150);
   doc.setFontSize(8);
-  doc.text('SCAN TO VERIFY AUTHENTICITY', 170, 285, { align: 'center' });
-  doc.text(`SECURE_ID: ${data.attemptId.toUpperCase()}`, 20, 285);
+  doc.text(`Attempt ID: ${data.attemptId}`, 20, 285);
 
   // Footer
   doc.setDrawColor(200, 200, 200);

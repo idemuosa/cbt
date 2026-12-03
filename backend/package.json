@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node dist/index.js",
     "dev": "nodemon --exec ts-node src/index.ts",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

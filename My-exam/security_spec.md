@@ -1,27 +1,15 @@
-# Security Specification - EduTest CBT Portal
+# Kesia College of Nursing CBT security review checklist
 
-## Data Invariants
-1. A **User** profile must match the authenticated `request.auth.uid`.
-2. Only **Admins** can create or modify **Exams** and **Questions**.
-3. **Students** can only read **Exams** and their own **Attempts**.
-4. **Questions** are only readable if the student is currently enrolled or taking that specific exam (checked via active attempt).
-5. **Attempts** are immutable once status is 'completed', except for admin corrections.
-6. A student cannot have multiple 'in-progress' attempts for the same exam.
-7. Correct answers in **Questions** must never be leaked to the client during an active exam (split schema or restricted read). *Refinement: Since Firestore doesn't support field-level security easily without splitting, we will ensure that `correctOptionIndex` is only returned via a "Results" check or stored in a separate collection if total secrecy is needed. For this MVP, we will protect the `questions` collection with strict read rules.*
+This checklist describes desired properties and attack scenarios, not a certification or a complete test suite. The deployed Firestore rules deny direct client access; the trusted backend uses the Admin SDK and must validate and authorize every request itself.
 
-## The "Dirty Dozen" Payloads
-1. **Identity Theft**: Attempting to create a user profile for a different UID.
-2. **Privilege Escalation**: A student trying to set `role: "admin"` in their profile.
-3. **Ghost Exam**: A student trying to create a new Exam document.
-4. **Leak Answers**: A student trying to query all questions with their `correctOptionIndex` before starting.
-5. **Score Injection**: Manually updating an `Attempt` document to increase the `score`.
-6. **Time Tamper**: Starting an exam with a `startedAt` time in the past.
-7. **Terminal Breach**: Updating a 'completed' attempt to change answers.
-8. **Orphan Attempt**: Creating an attempt for an exam that doesn't exist.
-9. **Spam Questions**: An admin (compromised) trying to inject 10MB of data into a question text field.
-10. **ID Poisoning**: Using a 1KB string as an `examId`.
-11. **Unauthorized List**: A student trying to list all user profiles in the system.
-12. **Double Dip**: Creating two "in-progress" attempts for the same exam simultaneously.
+## Review targets
 
-## Test Strategy
-We will implement rules that handle these cases using `isValidUser`, `isValidExam`, `isValidQuestion`, and `isValidAttempt` logic.
+- Only a trusted operator may provision `users/{google uid}` with the admin role. Students must not be able to create admins, manage exams or list all users.
+- Candidate login currently requires only an active matric number; it does **not** establish the person's identity. Knowledge of the number permits impersonation.
+- Exam delivery must not disclose answer keys or rubrics; submitted scores and result release must be controlled by the server. Results should be visible only to the owning candidate after release.
+- The server sets deadlines and saves answer drafts. After expiry, only the last server-saved draft is graded; unsaved local changes are discarded. Students need a reliable connection and should monitor save status.
+- Legacy client-written attempts are untrusted and are not automatically migrated to `cbt_attempts`. Review historical candidates and results before any trusted migration.
+
+## Abuse cases to test
+
+Test profile/role spoofing, unauthorized exam creation, answer-key leakage, score injection, time tampering, changes after submission, nonexistent exams, oversized question payloads, invalid document IDs, unauthorized user lists and concurrent attempts. Test against both API authorization and the actually deployed default-deny rules; never assume rules constrain Admin SDK operations. Review changes and repeat tests before deployment.
